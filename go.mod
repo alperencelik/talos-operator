@@ -4,7 +4,7 @@ go 1.26.8
 
 require (
 	github.com/Azure/operatortrace/operatortrace-go v0.5.0
-	github.com/alperencelik/kube-external-watcher v0.1.0
+	github.com/alperencelik/kube-external-watcher v0.3.0
 	github.com/aws/aws-sdk-go-v2 v1.43.4
 	github.com/aws/aws-sdk-go-v2/config v1.32.35
 	github.com/aws/aws-sdk-go-v2/credentials v1.19.34
@@ -36,7 +36,7 @@ require (
 	k8s.io/client-go v0.37.1
 	k8s.io/utils v0.0.0-20260707023825-cf1189d6abe3
 	sigs.k8s.io/cluster-api-addon-provider-helm v0.6.4
-	sigs.k8s.io/controller-runtime v0.24.1
+	sigs.k8s.io/controller-runtime v0.25.0
 	sigs.k8s.io/release-utils v0.11.1
 	sigs.k8s.io/yaml v1.6.0
 )

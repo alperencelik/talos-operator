@@ -19,12 +19,16 @@ package watcher
 import (
 	"context"
 	"testing"
+	"time"
 
+	externalwatcher "github.com/alperencelik/kube-external-watcher/watcher"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/events"
+	"k8s.io/client-go/util/workqueue"
 	"sigs.k8s.io/controller-runtime/pkg/client/fake"
+	"sigs.k8s.io/controller-runtime/pkg/reconcile"
 
 	talosv1alpha1 "github.com/alperencelik/talos-operator/api/v1alpha1"
 )
@@ -145,5 +149,62 @@ func TestUpdateResourceStatusMissingMachine(t *testing.T) {
 	missing := types.NamespacedName{Namespace: testNamespace, Name: "gone"}
 	if err := f.UpdateResourceStatus(context.Background(), missing, MachineState{ConfigDiff: "diff"}); err != nil {
 		t.Fatalf("expected missing machine to be ignored, got: %v", err)
+	}
+}
+
+// stubNodeFetcher replaces the call to the Talos node with a fixed answer.
+type stubNodeFetcher struct {
+	*TalosMachineFetcher
+	state MachineState
+}
+
+func (f stubNodeFetcher) FetchExternalResource(context.Context, any) (any, error) {
+	return f.state, nil
+}
+
+// TestExternalWatcherReportsDrift runs the fetcher and comparator in the real
+// kube-external-watcher: a drifted node must be marked and enqueued.
+func TestExternalWatcherReportsDrift(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	tm := testMachine(talosv1alpha1.StateAvailable, nil)
+	f := newTestFetcher(t, tm)
+	w := externalwatcher.NewExternalWatcher(
+		stubNodeFetcher{TalosMachineFetcher: f, state: MachineState{Version: "v1.8.0"}},
+		externalwatcher.WithDefaultPollInterval(10*time.Millisecond),
+		externalwatcher.WithComparator(MachineStateComparator{}),
+	)
+	queue := workqueue.NewTypedRateLimitingQueue(
+		workqueue.DefaultTypedControllerRateLimiter[reconcile.Request]())
+	defer queue.ShutDown()
+	// Unblocks queue.Get if no drift is reported.
+	timeout := time.AfterFunc(10*time.Second, queue.ShutDown)
+	defer timeout.Stop()
+
+	cfg := TalosMachineConfigExtractor(tm)
+	key := types.NamespacedName{Namespace: tm.Namespace, Name: tm.Name}
+	w.Register(key, cfg)
+	if err := w.Start(ctx, queue); err != nil {
+		t.Fatalf("failed to start watcher: %v", err)
+	}
+
+	req, shutdown := queue.Get()
+	if shutdown {
+		t.Fatal("timed out waiting for drift to enqueue a reconcile")
+	}
+	if req.NamespacedName != key {
+		t.Errorf("expected request for %s, got %s", key, req.NamespacedName)
+	}
+	drift, ok := w.LastDrift(key)
+	if !ok || drift.Diff != "version: desired v1.9.0, node reports v1.8.0" {
+		t.Errorf("unexpected last drift: %+v (found: %t)", drift, ok)
+	}
+	got, err := f.get(ctx, key)
+	if err != nil {
+		t.Fatalf("failed to get machine: %v", err)
+	}
+	if got.Status.State != talosv1alpha1.StateDrifted {
+		t.Errorf("expected state %s, got %s", talosv1alpha1.StateDrifted, got.Status.State)
 	}
 }
