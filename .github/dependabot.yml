@@ -1,0 +1,54 @@
+# Opens a pull request each week for dependencies that have a newer version, grouped so that there are few.
+version: 2
+updates:
+  - package-ecosystem: gomod
+    # Together: ui/backend uses the module in the root, so both need the same versions.
+    directories:
+      - /
+      - /ui/backend
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      kubernetes:
+        patterns:
+          - "k8s.io/*"
+          - "sigs.k8s.io/*"
+      talos:
+        patterns:
+          - "github.com/siderolabs/*"
+      go-minor-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: npm
+    directory: /ui
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      npm-minor-patch:
+        update-types:
+          - minor
+          - patch
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore
+    groups:
+      github-actions:
+        patterns:
+          - "*"
