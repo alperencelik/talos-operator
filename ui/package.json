@@ -23,7 +23,7 @@
     "react-scripts": "5.0.1",
     "reactflow": "^11.11.4",
     "typescript": "^4.9.5",
-    "web-vitals": "^2.1.4"
+    "web-vitals": "^6.2.3"
   },
   "devDependencies": {
     "@types/dagre": "*",
