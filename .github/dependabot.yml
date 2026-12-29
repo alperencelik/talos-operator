@@ -34,6 +34,11 @@ updates:
         update-types:
           - minor
           - patch
+    ignore:
+      # react-scripts 5 builds the UI only with TypeScript 3 or 4.
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
 
   - package-ecosystem: docker
     directory: /
