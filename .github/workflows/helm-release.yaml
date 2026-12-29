@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Talos Operator Repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           token: ${{ secrets.RELEASE_TOKEN }}
           fetch-depth: 0
@@ -36,7 +36,7 @@ jobs:
           echo "version=$CURRENT_VERSION" >> $GITHUB_OUTPUT
 
       - name: Checkout Helm Charts Repo
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
         with:
           repository: alperencelik/helm-charts
           token: ${{ secrets.RELEASE_TOKEN }}
