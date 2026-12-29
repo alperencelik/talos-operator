@@ -12,7 +12,7 @@ import {
   Check,
   AlertTriangle,
 } from 'lucide-react';
-import YAML from 'js-yaml';
+import * as YAML from 'js-yaml';
 import { KIND_PATH } from '../App';
 import { useEscape } from '../hooks/useEscape';
 

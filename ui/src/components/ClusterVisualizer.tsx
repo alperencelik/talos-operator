@@ -9,7 +9,7 @@ import ReactFlow, {
   BackgroundVariant,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import YAML from 'js-yaml';
+import * as YAML from 'js-yaml';
 import dagre from 'dagre';
 import { X, RefreshCw, FileCode } from 'lucide-react';
 import { Resources } from '../App';

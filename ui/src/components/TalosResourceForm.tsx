@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import YAML from 'js-yaml';
+import * as YAML from 'js-yaml';
 import axios from 'axios';
 import { Copy, Download, Send, Check, ChevronDown } from 'lucide-react';
 import 'reactflow/dist/style.css';
